@@ -1,6 +1,4 @@
-from pydantic import BaseModel, Field
-
-from app.organization_user.models import UserRole
+from pydantic import BaseModel
 
 
 class OrganizationUserCreate(BaseModel):
