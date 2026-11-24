@@ -24,7 +24,7 @@ SessionDep = Annotated[Session, Depends(get_session)]
 
 
 @router.post("/", dependencies=[Depends(check_permission)])
-def get_role_system_permissions(
+def give_role_system_permissions(
     session: SessionDep, payload: RoleSystemPermissionCreate, role_id: int
 ):
     if session.get(Role, role_id) is None:
