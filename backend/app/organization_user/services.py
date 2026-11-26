@@ -10,12 +10,12 @@ def create_organization_user(
     session: Session, org_user_data: OrganizationUserCreate, commit: bool = True
 ):
     if (
-        session.query(OrganizationUser)
-        .filter(
-            OrganizationUser.user_id == org_user_data.user_id,
-            OrganizationUser.organization_id == org_user_data.organization_id,
+        session.scalar(
+            select(OrganizationUser).where(
+                OrganizationUser.user_id == org_user_data.user_id,
+                OrganizationUser.organization_id == org_user_data.organization_id,
+            )
         )
-        .first()
     ):
         raise ValueError("Organization user already exists")
     organization_user = OrganizationUser(
@@ -31,13 +31,13 @@ def create_organization_user(
 def membership(session: Session, organization_id: int, user_id: int) -> bool:
     ## This function checks whether the person is a member of the organization or not.
     membership = (
-        session.query(OrganizationUser)
-        .filter(
-            OrganizationUser.organization_id == organization_id,
-            OrganizationUser.user_id == user_id,
-            OrganizationUser.is_active == True,
+        session.scalar(
+            select(OrganizationUser).where(
+                OrganizationUser.organization_id == organization_id,
+                OrganizationUser.user_id == user_id,
+                OrganizationUser.is_active.is_(True),
+            )
         )
-        .first()
     )
     return membership is not None
 

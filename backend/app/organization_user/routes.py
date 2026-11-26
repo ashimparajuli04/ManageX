@@ -1,6 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_session
@@ -35,5 +36,7 @@ def get_organization_users(
     session: SessionDep,
     organization_id: int,
 ):
-    organization_users = session.query(OrganizationUser).filter(OrganizationUser.organization_id == organization_id).all()
+    organization_users = session.scalars(
+        select(OrganizationUser).where(OrganizationUser.organization_id == organization_id)
+    ).all()
     return [OrganizationUserInfo.model_validate(org_users, from_attributes=True) for org_users in organization_users]

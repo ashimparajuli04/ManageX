@@ -1,6 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth.services import get_current_active_user
@@ -22,5 +23,5 @@ router = APIRouter(
     response_model=list[SystemPermissionInfo],
 )
 def get_system_role_permissions(session: SessionDep):
-    system_role_permissions = session.query(SystemPermission).all()
+    system_role_permissions = session.scalars(select(SystemPermission)).all()
     return system_role_permissions

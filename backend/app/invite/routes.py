@@ -1,7 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import or_
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.auth.services import get_current_active_user
@@ -51,14 +51,14 @@ def get_received_invites(
     current_user: Annotated[UserInfo, Depends(get_current_active_user)],
 ):
     invites = (
-        session.query(Invite)
-        .filter(
+        session.scalars(select(Invite)
+        .where(
             or_(
                 Invite.status == InviteStatus.PENDING,
                 Invite.status == InviteStatus.SEEN,
             ),
             Invite.user_identifier == current_user.email,
-        )
+        ))
         .all()
     )
     return invites
@@ -70,11 +70,11 @@ def flag_invites_seen(
     current_user: Annotated[UserInfo, Depends(get_current_active_user)],
 ):
     invites = (
-        session.query(Invite)
-        .filter(
+        session.scalars(select(Invite)
+        .where(
             Invite.status == InviteStatus.PENDING,
             Invite.user_identifier == current_user.email,
-        )
+        ))
         .all()
     )
     for invite in invites:
@@ -88,12 +88,11 @@ def get_new_invites_count(
     current_user: Annotated[UserInfo, Depends(get_current_active_user)],
 ):
     count = (
-        session.query(Invite)
-        .filter(
+        session.scalar(select(func.count(Invite.id))
+        .where(
             Invite.status == InviteStatus.PENDING,
             Invite.user_identifier == current_user.email,
-        )
-        .count()
+        ))
     )
     return count
 

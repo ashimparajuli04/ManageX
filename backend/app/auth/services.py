@@ -3,7 +3,6 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 import jwt
-from dotenv import load_dotenv
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jwt import PyJWTError
@@ -11,15 +10,10 @@ from sqlalchemy.orm import Session
 
 from app.auth.schemas import TokenData
 from app.auth.utils import verify_password
+from app.core.config import settings
 from app.core.database import get_session
 from app.user.models import User
 from app.user.services import get_user_by_email_username
-
-load_dotenv()
-
-
-SECRET_KEY = os.getenv("JWT_SECRET_KEY")
-ALGORITHM = os.getenv("ALGORITHM")
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
 
@@ -43,7 +37,7 @@ def authenticate_user(
 
 
 def create_access_token(
-    data: dict,
+    data: dict,  # type: ignore
     expires_delta: timedelta | None = None,
 ):
     to_encode = data.copy()
@@ -58,8 +52,8 @@ def create_access_token(
 
     return jwt.encode(
         to_encode,
-        SECRET_KEY,
-        algorithm=ALGORITHM,
+        settings.JWT_SECRET,
+        algorithm=settings.JWT_ALGORITHM,
     )
 
 
@@ -76,8 +70,8 @@ def get_current_user(
     try:
         payload = jwt.decode(
             token,
-            SECRET_KEY,
-            algorithms=[ALGORITHM],  # type: ignore
+            settings.JWT_SECRET,
+            algorithms=[settings.JWT_ALGORITHM],  # type: ignore
         )
         email = payload.get("sub")
         if email is None:
@@ -104,19 +98,3 @@ def get_current_active_user(
             detail="Inactive user",
         )
     return current_user
-
-
-# def require_role(*roles: UserRole):
-#     def checker(user: User = Depends(get_current_active_user)):
-#         print("USER ROLE:", user.role)
-#         print("REQUIRED ROLES:", roles)
-
-#         if user.role not in roles:
-#             raise HTTPException(status_code=403, detail="Forbidden")
-#         return user
-
-#     return checker
-
-
-# def require_staff():
-#     return Depends(require_role(UserRole.ADMIN, UserRole.EMPLOYEE))

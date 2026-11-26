@@ -1,16 +1,24 @@
+from pathlib import Path
+from typing import ClassVar
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
 class Settings(BaseSettings):
     DATABASE_URL: str
 
-    DEBUG: bool = False
+    DEBUG: bool
     SQL_ECHO: bool = False
 
-    model_config = SettingsConfigDict(
-        env_file=".env",
+    JWT_SECRET: str
+    JWT_ALGORITHM: str
+    
+    model_config: ClassVar[SettingsConfigDict] = SettingsConfigDict(
+        env_file=BASE_DIR / ".env",
         extra="ignore",
     )
 
 
-settings = Settings() #type: ignore
+settings = Settings()

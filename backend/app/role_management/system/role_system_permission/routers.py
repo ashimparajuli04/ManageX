@@ -2,6 +2,7 @@ import sys
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_session
@@ -30,7 +31,7 @@ def give_role_system_permissions(
     if session.get(Role, role_id) is None:
         return {"error": "Role not found"}
 
-    system_permission_ids = [id[0] for id in session.query(SystemPermission.id).all()]
+    system_permission_ids = session.scalars(select(SystemPermission.id)).all()
 
     for item in payload.permissions:
         if item.system_permission_id not in system_permission_ids:
@@ -65,7 +66,9 @@ def get_role_system_permissions(
     session: SessionDep,
     role_id: int,
 ):
-    role_system_permissions = session.query(RoleSystemPermission).filter_by(role_id=role_id).all()
+    role_system_permissions = session.scalars(
+        select(RoleSystemPermission).where(RoleSystemPermission.role_id == role_id)
+    ).all()
     return [
         {"system_permission_id": permission.system_permission_id}
         for permission in role_system_permissions

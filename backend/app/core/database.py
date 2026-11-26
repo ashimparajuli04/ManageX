@@ -24,7 +24,7 @@ def get_session():
     session = SessionLocal()
     try:
         yield session
-    except:
+    except Exception:
         session.rollback()
         raise
     finally:

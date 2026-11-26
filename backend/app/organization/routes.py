@@ -1,6 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth.services import get_current_active_user
@@ -31,7 +32,7 @@ def create_new_organization(
         user_id=current_user.id,
         organization_id=org_data.id,
     )
-    create_organization_user(session, organization_user, commit=False)
+    _ = create_organization_user(session, organization_user, commit=False)
     session.commit()
     return org_data
 
@@ -41,13 +42,15 @@ def get_organizations(
     session: SessionDep, current_user: Annotated[User, Depends(get_current_active_user)]
 ):
     organizations = (
-        session.query(Organization)
-        .join(
-            OrganizationUser, OrganizationUser.organization_id == Organization.id
-        )
-        .where(
-            OrganizationUser.user_id == current_user.id,
-            OrganizationUser.is_active == True,
+        session.scalars(
+            select(Organization)
+            .join(
+                OrganizationUser, OrganizationUser.organization_id == Organization.id
+            )
+            .where(
+                OrganizationUser.user_id == current_user.id,
+                OrganizationUser.is_active.is_(True),
+            )
         )
         .all()
     )
