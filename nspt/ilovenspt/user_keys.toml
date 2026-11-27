@@ -1,0 +1,11 @@
+# nspt user keys — do not edit manually
+# Each entry maps a user's age public key to an age-wrapped group file key.
+key_version = 1
+
+[[users]]
+username = "ashimparajuli04"
+
+[[users.keys]]
+age = "age17vaqz6mzycc4v9ena00cc359w02gqdm792hpapnjzslz86gfe4yspxucv2"
+ssh = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC2u8OkP5IaRNw6mtUOWJqC1K05nmKrVc9o0xjUI5hDT"
+wrapped = "-----BEGIN AGE ENCRYPTED FILE-----\nYWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBlcDBsa1Y4NUx3ZnVKM3cw\nY2M0blQ2bEZJaUhPYWR6eCtMZjVGOTN6WVFVCkh5bnhJaERYL0JKeTJMNks0RXh6\nYXZNZzNpT1hXK2ZRb2NCTVBDeTZHWWMKLS0tIEd0ME1Lc2toUFFnZ1JkaUp2eEJN\nU2QzUm51ZzlGSE1WQmNRRjdORHhrZDAKrUhD1exg9pchkdo9d7pdmT85eTjBtw5b\ni0kNkNxrST0iRJEn4dbrbw6lZPwfQooRQC3vYAaw1yDHrTVjVfckmg==\n-----END AGE ENCRYPTED FILE-----\n"

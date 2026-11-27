@@ -14,6 +14,7 @@ class Settings(BaseSettings):
 
     JWT_SECRET: str
     JWT_ALGORITHM: str
+    ACCESS_TOKEN_EXPIRE_MINUTES: int
     
     model_config: ClassVar[SettingsConfigDict] = SettingsConfigDict(
         env_file=BASE_DIR / ".env",

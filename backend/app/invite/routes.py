@@ -35,7 +35,7 @@ def create_invite(
         ):
             raise ValueError("You cannot invite yourself")
         if membership(session, invite_data.organization_id, current_user.id):
-            send_invite(session, invite_data, current_user.id)
+            _ = send_invite(session, invite_data, current_user.id)
             return {
                 "message": f"invite has been successfully sent to {invite_data.user_identifier}"
             }
